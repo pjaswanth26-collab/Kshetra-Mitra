@@ -1,0 +1,14 @@
+Metric,Value
+Total Frames,12284
+Crops Deposited,64
+Crops Harvested,81
+Crops Lost,891
+Efficiency %,8.3
+
+Robot,Harvested,Deposited,Energy,Distance,ChargeCycles
+R1,10,8,386.5,17110,5
+R2,12,8,384.5,17033,5
+R3,15,12,394.3,17829,5
+R4,15,12,389.3,17779,5
+R5,13,12,384.9,17004,5
+R6,16,12,390.6,17333,5

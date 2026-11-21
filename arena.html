@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kshetra Mitra — Multi-Strategy Swarm Arena</title>
+  <style>
+    :root {
+      --bg-root: #090d0a;
+      --bg-panel: #111a13;
+      --bg-card: #162219;
+      --border: #233526;
+      --border-bright: #3d5a42;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --accent-cyan: #38bdf8;
+      --accent-purple: #a77de0;
+      --text-pri: #f8fafc;
+      --text-sec: #94a3b8;
+      --text-muted: #64748b;
+      --font-mono: "SF Mono", "Fira Code", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-root);
+      color: var(--text-pri);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      font-size: 24px;
+      background: #1e3323;
+      border: 1px solid var(--accent-green);
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-pri);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--accent-green);
+      font-family: var(--font-mono);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: .2s;
+    }
+
+    .nav-btn.active, .nav-btn:hover {
+      background: rgba(52, 211, 153, 0.15);
+      border-color: var(--accent-green);
+      color: var(--text-pri);
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-pri);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      font-family: var(--font-mono);
+    }
+
+    .btn:hover { border-color: var(--border-bright); }
+    .btn.primary {
+      background: #14532d;
+      border-color: var(--accent-green);
+      color: #86efac;
+    }
+    .btn.amber {
+      background: #78350f;
+      border-color: var(--accent-amber);
+      color: #fde68a;
+    }
+    .btn.purple {
+      background: #4c1d95;
+      border-color: var(--accent-purple);
+      color: #e9d5ff;
+    }
+
+    .input-num {
+      background: var(--bg-root);
+      border: 1px solid var(--border);
+      color: var(--accent-amber);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      width: 70px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    /* ── Main Layout ────────────────────────────────────── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    /* 2x2 Arena Grid */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 520px;
+    }
+
+    @media (max-width: 900px) {
+      .arena-grid { grid-template-columns: 1fr; }
+    }
+
+    .strategy-cell {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .cell-header {
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cell-title {
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cell-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .cell-metrics {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+
+    .cell-metric-item {
+      color: var(--text-sec);
+    }
+    .cell-metric-item strong {
+      color: var(--text-pri);
+    }
+
+    .cell-canvas-wrap {
+      flex: 1;
+      position: relative;
+      background: #18261a;
+      min-height: 220px;
+    }
+
+    .cell-canvas-wrap canvas {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      display: block;
+    }
+
+    /* ── Benchmark & Leaderboard Section ────────────────── */
+    .benchmark-section {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bench-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .bench-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-pri);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bench-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 3px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-green);
+      transition: width 0.1s;
+    }
+
+    .bench-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 16px;
+    }
+
+    @media (max-width: 1000px) {
+      .bench-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    th {
+      background: var(--bg-card);
+      color: var(--text-sec);
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border-bright);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-pri);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .rank-badge {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      text-align: center;
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 11px;
+    }
+    .rank-1 { background: #fbbf24; color: #000; }
+    .rank-2 { background: #94a3b8; color: #000; }
+    .rank-3 { background: #b45309; color: #fff; }
+    .rank-4 { background: #334155; color: #94a3b8; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-bright);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(22, 34, 25, 0.5);
+      transition: .2s;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-sec);
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.05);
+      color: var(--text-pri);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Top Header ──────────────────────────────────────── -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚔</div>
+      <div>
+        <div class="brand-title">Kshetra Mitra Multi-Strategy Arena</div>
+        <div class="brand-subtitle">Parallel Head-to-Head &amp; 50-Seed Benchmark</div>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <a href="index.html" class="nav-btn">← Single Field View</a>
+      <a href="arena.html" class="nav-btn active">Parallel Arena</a>
+    </div>
+
+    <div class="controls-group">
+      <button id="btnPlay" class="btn primary"><span>▶</span> Run Sync</button>
+      <button id="btnPause" class="btn"><span>⏸</span> Pause</button>
+      <button id="btnStep" class="btn"><span>⏯</span> Step</button>
+      <button id="btnReset" class="btn"><span>↺</span> Reset</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 11px; color: var(--text-sec); font-family: var(--font-mono);">Seed:</span>
+        <input type="number" id="seedInput" class="input-num" value="42" min="1" max="999999">
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 11px; color: var(--text-sec); font-family: var(--font-mono);">Speed:</span>
+        <select id="speedSelect" class="btn" style="padding: 4px 8px;">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="4" selected>4x</option>
+          <option value="8">8x</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Workspace ──────────────────────────────────── -->
+  <main>
+    <!-- 4 Synchronized Parallel Canvases -->
+    <div class="arena-grid">
+      <!-- 1. Greedy -->
+      <div class="strategy-cell">
+        <div class="cell-header">
+          <div class="cell-title" style="color: #e06c53;">
+            <span>Greedy Baseline</span>
+            <span class="cell-badge" style="background: rgba(224, 108, 83, 0.2); color: #e06c53;">No Comms</span>
+          </div>
+          <div class="cell-metrics" id="metrics-greedy">
+            <span class="cell-metric-item">Yield: <strong class="val-yield">0</strong></span>
+            <span class="cell-metric-item">Strand: <strong class="val-strand" style="color: var(--accent-red);">0</strong></span>
+            <span class="cell-metric-item">Coll: <strong class="val-coll">0</strong></span>
+          </div>
+        </div>
+        <div class="cell-canvas-wrap">
+          <canvas id="canvas-greedy" width="500" height="350"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. Auction -->
+      <div class="strategy-cell">
+        <div class="cell-header">
+          <div class="cell-title" style="color: #38bdf8;">
+            <span>Contract-Net Auction</span>
+            <span class="cell-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">Auction Bid</span>
+          </div>
+          <div class="cell-metrics" id="metrics-auction">
+            <span class="cell-metric-item">Yield: <strong class="val-yield">0</strong></span>
+            <span class="cell-metric-item">Strand: <strong class="val-strand" style="color: var(--accent-red);">0</strong></span>
+            <span class="cell-metric-item">Coll: <strong class="val-coll">0</strong></span>
+          </div>
+        </div>
+        <div class="cell-canvas-wrap">
+          <canvas id="canvas-auction" width="500" height="350"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. Zones -->
+      <div class="strategy-cell">
+        <div class="cell-header">
+          <div class="cell-title" style="color: #57ba74;">
+            <span>Territorial Zones</span>
+            <span class="cell-badge" style="background: rgba(87, 186, 116, 0.2); color: #57ba74;">Strong Baseline</span>
+          </div>
+          <div class="cell-metrics" id="metrics-zones">
+            <span class="cell-metric-item">Yield: <strong class="val-yield">0</strong></span>
+            <span class="cell-metric-item">Strand: <strong class="val-strand" style="color: var(--accent-red);">0</strong></span>
+            <span class="cell-metric-item">Coll: <strong class="val-coll">0</strong></span>
+          </div>
+        </div>
+        <div class="cell-canvas-wrap">
+          <canvas id="canvas-zones" width="500" height="350"></canvas>
+        </div>
+      </div>
+
+      <!-- 4. Coordinated -->
+      <div class="strategy-cell" style="border-color: #7c3aed;">
+        <div class="cell-header" style="background: rgba(124, 58, 237, 0.15);">
+          <div class="cell-title" style="color: #c4b5fd;">
+            <span>★ Coordinated Swarm</span>
+            <span class="cell-badge" style="background: rgba(167, 125, 224, 0.3); color: #e9d5ff;">Claims + Reserves</span>
+          </div>
+          <div class="cell-metrics" id="metrics-coordinated">
+            <span class="cell-metric-item">Yield: <strong class="val-yield" style="color: var(--accent-green);">0</strong></span>
+            <span class="cell-metric-item">Strand: <strong class="val-strand">0</strong></span>
+            <span class="cell-metric-item">Coll: <strong class="val-coll">0</strong></span>
+          </div>
+        </div>
+        <div class="cell-canvas-wrap">
+          <canvas id="canvas-coordinated" width="500" height="350"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Batch Benchmark & Leaderboard ─────────────────── -->
+    <section class="benchmark-section">
+      <div class="bench-header">
+        <div class="bench-title">
+          <span>🏆 Headless Benchmark &amp; Leaderboard</span>
+          <span style="font-size: 11px; font-weight: 400; color: var(--text-sec);">(50 Seeds Monte Carlo)</span>
+        </div>
+
+        <div class="bench-controls">
+          <select id="seedPartitionSelect" class="btn" style="padding: 6px 10px;">
+            <option value="reported" selected>Seeds 26–50 (Reported Benchmark)</option>
+            <option value="tuning">Seeds 1–25 (Tuning &amp; Dev Set)</option>
+            <option value="full">Seeds 1–50 (Full 50-Seed Suite)</option>
+          </select>
+          <button id="btnRunBenchmark" class="btn amber">⚡ Run Batch Benchmark</button>
+        </div>
+      </div>
+
+      <!-- Live progress bar -->
+      <div class="progress-bar-wrap" id="benchProgressWrap">
+        <div class="progress-bar" id="benchProgressBar"></div>
+      </div>
+      <div id="benchStatusText" style="font-size: 11px; color: var(--accent-amber); font-family: var(--font-mono); display: none;">
+        Running batch simulations...
+      </div>
+
+      <div class="bench-layout">
+        <!-- Leaderboard Table -->
+        <div class="table-container">
+          <table id="leaderboardTable">
+            <thead>
+              <tr>
+                <th style="width: 45px;">Rank</th>
+                <th>Strategy</th>
+                <th>Harvested (μ ± σ)</th>
+                <th>Strandings (μ ± σ)</th>
+                <th>Collisions (μ ± σ)</th>
+                <th>Yield / Charge (μ ± σ)</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                  Click "Run Batch Benchmark" to evaluate all strategies across 50 held-out seeds.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Dropzone for custom strategy -->
+          <div style="margin-top: 14px;">
+            <div class="dropzone" id="strategyDropzone">
+              📁 <strong>Drop a custom strategy .js file here</strong> (or click to browse) to register &amp; benchmark against baselines.
+              <input type="file" id="fileStrategyInput" accept=".js" style="display: none;">
+            </div>
+          </div>
+        </div>
+
+        <!-- High-Contrast Comparison Chart -->
+        <div>
+          <canvas id="chartCanvas" width="400" height="260" style="width: 100%; height: 260px; background: #0f172a; border-radius: 8px; border: 1px solid var(--border);"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Script Includes -->
+  <script src="strategies/interface.js"></script>
+  <script src="strategies/greedy.js"></script>
+  <script src="strategies/auction.js"></script>
+  <script src="strategies/zones.js"></script>
+  <script src="strategies/coordinated.js"></script>
+  <script src="chaos.js"></script>
+  <script src="render.js"></script>
+  <script src="arena.js"></script>
+
+  <!-- Arena UI Controller -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { ParallelArena, runBatchBenchmark, renderLeaderboardChart, loadCustomStrategy } = window.ArenaModule;
+
+      const canvases = {
+        greedy: document.getElementById("canvas-greedy"),
+        auction: document.getElementById("canvas-auction"),
+        zones: document.getElementById("canvas-zones"),
+        coordinated: document.getElementById("canvas-coordinated")
+      };
+
+      let currentSeed = 42;
+      let speed = 4;
+      let isRunning = false;
+      let animationId = null;
+
+      const arena = new ParallelArena({
+        strategies: ["greedy", "auction", "zones", "coordinated"],
+        seed: currentSeed,
+        canvases
+      });
+
+      function updateMiniMetrics() {
+        for (const [key, sim] of Object.entries(arena.sims)) {
+          const container = document.getElementById(`metrics-${key}`);
+          if (container && sim) {
+            container.querySelector(".val-yield").textContent = sim.metrics.harvested;
+            container.querySelector(".val-strand").textContent = sim.metrics.strandings;
+            container.querySelector(".val-coll").textContent = sim.metrics.collisions;
+          }
+        }
+      }
+
+      function loop() {
+        if (isRunning) {
+          for (let i = 0; i < speed; i++) {
+            arena.step();
+          }
+          updateMiniMetrics();
+        }
+        animationId = requestAnimationFrame(loop);
+      }
+
+      arena.render();
+      loop();
+
+      // Controls
+      const btnPlay = document.getElementById("btnPlay");
+      const btnPause = document.getElementById("btnPause");
+      const btnStep = document.getElementById("btnStep");
+      const btnReset = document.getElementById("btnReset");
+      const seedInput = document.getElementById("seedInput");
+      const speedSelect = document.getElementById("speedSelect");
+
+      btnPlay.addEventListener("click", () => {
+        isRunning = true;
+        btnPlay.classList.add("primary");
+        btnPause.classList.remove("primary");
+      });
+
+      btnPause.addEventListener("click", () => {
+        isRunning = false;
+        btnPause.classList.add("primary");
+        btnPlay.classList.remove("primary");
+      });
+
+      btnStep.addEventListener("click", () => {
+        isRunning = false;
+        btnPause.classList.add("primary");
+        btnPlay.classList.remove("primary");
+        arena.step();
+        updateMiniMetrics();
+      });
+
+      btnReset.addEventListener("click", () => {
+        currentSeed = parseInt(seedInput.value, 10) || 42;
+        arena.setSeed(currentSeed);
+        arena.render();
+        updateMiniMetrics();
+      });
+
+      seedInput.addEventListener("change", (e) => {
+        currentSeed = parseInt(e.target.value, 10) || 42;
+        arena.setSeed(currentSeed);
+        arena.render();
+        updateMiniMetrics();
+      });
+
+      speedSelect.addEventListener("change", (e) => {
+        speed = parseInt(e.target.value, 10) || 1;
+      });
+
+      // ── Benchmark Runner ──────────────────────────────────────
+      const btnRunBenchmark = document.getElementById("btnRunBenchmark");
+      const benchProgressWrap = document.getElementById("benchProgressWrap");
+      const benchProgressBar = document.getElementById("benchProgressBar");
+      const benchStatusText = document.getElementById("benchStatusText");
+      const leaderboardBody = document.getElementById("leaderboardBody");
+      const chartCanvas = document.getElementById("chartCanvas");
+      const seedPartitionSelect = document.getElementById("seedPartitionSelect");
+
+      btnRunBenchmark.addEventListener("click", async () => {
+        btnRunBenchmark.disabled = true;
+        benchProgressWrap.style.display = "block";
+        benchStatusText.style.display = "block";
+
+        let start = 26, end = 50;
+        if (seedPartitionSelect.value === "tuning") {
+          start = 1; end = 25;
+        } else if (seedPartitionSelect.value === "full") {
+          start = 1; end = 50;
+        }
+
+        const benchmarkResult = await runBatchBenchmark({
+          strategies: Array.from(window.ArenaModule.StrategyRegistry.keys()),
+          seedStart: start,
+          seedEnd: end,
+          ticks: 600,
+          onProgress: (p) => {
+            benchProgressBar.style.width = `${p.percent}%`;
+            benchStatusText.textContent = `Testing [${p.currentStrategy.toUpperCase()}] on Seed #${p.currentSeed}... (${p.completed}/${p.total} runs - ${p.percent}%)`;
+          }
+        });
+
+        benchProgressWrap.style.display = "none";
+        benchStatusText.style.display = "none";
+        btnRunBenchmark.disabled = false;
+
+        // Populate Leaderboard
+        leaderboardBody.innerHTML = "";
+        benchmarkResult.leaderboard.forEach((item, idx) => {
+          const row = document.createElement("tr");
+          const rank = idx + 1;
+          const st = item.stats;
+          row.innerHTML = `
+            <td><span class="rank-badge rank-${Math.min(4, rank)}">${rank}</span></td>
+            <td><strong>${item.strategy.toUpperCase()}</strong></td>
+            <td><strong style="color: var(--accent-green);">${st.harvested.mean}</strong> ± ${st.harvested.std}</td>
+            <td style="color: ${st.strandings.mean > 0 ? 'var(--accent-red)' : 'var(--accent-green)'}; font-weight: bold;">${st.strandings.mean} ± ${st.strandings.std}</td>
+            <td>${st.collisions.mean} ± ${st.collisions.std}</td>
+            <td>${st.yieldPerCharge.mean} ± ${st.yieldPerCharge.std}</td>
+            <td><strong style="color: var(--accent-amber);">${item.compositeScore}</strong></td>
+          `;
+          leaderboardBody.appendChild(row);
+        });
+
+        // Render Bar Chart
+        renderLeaderboardChart(chartCanvas, benchmarkResult.leaderboard);
+      });
+
+      // ── Custom Strategy Dropzone ───────────────────────────────
+      const dropzone = document.getElementById("strategyDropzone");
+      const fileInput = document.getElementById("fileStrategyInput");
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = "var(--accent-green)";
+      });
+      dropzone.addEventListener("dragleave", () => {
+        dropzone.style.borderColor = "var(--border-bright)";
+      });
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = "var(--border-bright)";
+        if (e.dataTransfer.files.length > 0) {
+          handleStrategyFile(e.dataTransfer.files[0]);
+        }
+      });
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) {
+          handleStrategyFile(e.target.files[0]);
+        }
+      });
+
+      function handleStrategyFile(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const code = e.target.result;
+          const cleanName = file.name.replace(/\.js$/i, "").toLowerCase();
+          const res = loadCustomStrategy(code, cleanName);
+          if (res.success) {
+            alert(`✔ Strategy "${cleanName}" registered successfully! Click "Run Batch Benchmark" to test it.`);
+            dropzone.innerHTML = `✅ Registered custom strategy: <strong>${cleanName}</strong> (Ready for Benchmark)`;
+            dropzone.style.borderColor = "var(--accent-green)";
+          } else {
+            alert(`Error loading strategy: ${res.error}`);
+          }
+        };
+        reader.readAsText(file);
+      }
+    });
+  </script>
+</body>
+</html>

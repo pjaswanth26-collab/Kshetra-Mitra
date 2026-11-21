@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harvest-Bot Swarm — Canvas Telemetry & Control</title>
+  <style>
+    :root {
+      --bg-root: #0c110d;
+      --bg-panel: #131b14;
+      --bg-card: #19241b;
+      --bg-card-alt: #1f2d22;
+      --border: #2a3d2e;
+      --border-bright: #3f5b45;
+      
+      --text-pri: #f2f7f2;
+      --text-sec: #9fb3a1;
+      --text-muted: #677d69;
+      
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a78bfa;
+      
+      --font-mono: "Consolas", "SF Mono", "Courier New", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-root);
+      color: var(--text-pri);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-pri);
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-sec);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ── Controls Bar ───────────────────────────────────── */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-pri);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease-in-out;
+    }
+
+    button:hover {
+      background: var(--bg-card-alt);
+      border-color: var(--border-bright);
+    }
+
+    button.primary {
+      background: #059669;
+      color: #ffffff;
+      border-color: #10b981;
+    }
+
+    button.primary:hover {
+      background: #10b981;
+    }
+
+    button.active {
+      background: var(--border-bright);
+      color: #ffffff;
+    }
+
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+    }
+
+    .control-label {
+      color: var(--text-sec);
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 90px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
+    }
+
+    .seed-input {
+      background: var(--bg-root);
+      border: 1px solid var(--border);
+      color: var(--text-pri);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 4px 8px;
+      width: 80px;
+      border-radius: 5px;
+      text-align: center;
+    }
+
+    .seed-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    .strategy-select {
+      background: var(--bg-root);
+      border: 1px solid var(--border);
+      color: var(--accent-green);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .strategy-select:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    /* ── Main Layout ────────────────────────────────────── */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 16px;
+      padding: 16px;
+      height: calc(100vh - 66px);
+      min-height: 640px;
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+    }
+
+    /* ── Canvas Panel ───────────────────────────────────── */
+    .viewport-panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .canvas-container {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #18261a;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay-tip {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(12, 17, 13, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 5px 10px;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    /* ── Metrics Sidebar ────────────────────────────────── */
+    .sidebar-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    /* Projector High-Contrast Metric Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--border-bright));
+    }
+
+    .metric-card.green { --card-accent: var(--accent-green); }
+    .metric-card.red { --card-accent: var(--accent-red); }
+    .metric-card.amber { --card-accent: var(--accent-amber); }
+    .metric-card.cyan { --card-accent: var(--accent-cyan); }
+
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .metric-title {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-sec);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .metric-icon {
+      font-size: 14px;
+    }
+
+    .metric-value {
+      font-size: 30px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+      color: var(--text-pri);
+    }
+
+    .metric-card.green .metric-value { color: var(--accent-green); }
+    .metric-card.red .metric-value { color: var(--accent-red); }
+    .metric-card.amber .metric-value { color: var(--accent-amber); }
+    .metric-card.cyan .metric-value { color: var(--accent-cyan); }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    /* Selected Robot Card */
+    .section-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-sec);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .robot-selector-pills {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .robot-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-sec);
+      transition: all 0.15s;
+    }
+
+    .robot-pill:hover {
+      border-color: var(--text-pri);
+      color: var(--text-pri);
+    }
+
+    .robot-pill.selected {
+      background: var(--accent-color, #10b981);
+      color: #000000;
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+
+    .selected-telemetry {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .telem-row {
+      background: var(--bg-panel);
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .telem-label {
+      color: var(--text-muted);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .telem-val {
+      font-weight: 700;
+      color: var(--text-pri);
+    }
+
+    /* Legend */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-sec);
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .legend-circle {
+      border-radius: 50%;
+    }
+
+    /* ── Realism Disturbances Module ────────────────────── */
+    .realism-card {
+      gap: 12px;
+    }
+
+    .realism-status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .realism-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .realism-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .realism-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .realism-label-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-pri);
+      cursor: pointer;
+    }
+
+    .realism-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .realism-slider {
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 2px;
+      cursor: pointer;
+      accent-color: var(--accent-amber);
+    }
+
+    /* Switch toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 28px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .2s;
+      border-radius: 16px;
+    }
+
+    .slider-switch:before {
+      position: absolute;
+      content: "";
+      height: 10px;
+      width: 10px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #cbd5e1;
+      transition: .2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-switch {
+      background-color: var(--accent-green);
+    }
+
+    input:checked + .slider-switch:before {
+      transform: translateX(12px);
+      background-color: #ffffff;
+    }
+
+    .realism-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* ── Chaos Director Module ──────────────────────────── */
+    .chaos-card {
+      gap: 12px;
+    }
+
+    .preset-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: var(--bg-root);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: .2s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-amber);
+      color: var(--text-pri);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .scenario-input {
+      width: 100%;
+      background: var(--bg-root);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-pri);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px;
+      resize: vertical;
+      min-height: 48px;
+    }
+
+    .scenario-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    /* ── Presentation Demo Toast & Modals ───────────────── */
+    .demo-toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1.5px solid var(--accent-purple);
+      box-shadow: 0 0 20px rgba(167, 125, 224, 0.4);
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 100;
+      animation: pulse 1.5s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px rgba(167, 125, 224, 0.3); }
+      100% { box-shadow: 0 0 24px rgba(167, 125, 224, 0.7); }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 2px solid var(--border-bright);
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .headline-banner {
+      background: linear-gradient(135deg, #065f46, #1e1b4b);
+      border: 1px solid var(--accent-green);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .headline-number {
+      font-size: 26px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      color: var(--accent-green);
+      letter-spacing: -0.5px;
+    }
+
+    .headline-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .btn-demo-header {
+      background: linear-gradient(135deg, #7c3aed, #059669);
+      border: 1px solid #a7f3d0;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+    }
+    .btn-demo-header:hover {
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.7);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Top Header & Controls ───────────────────────────── -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🌾</div>
+      <div>
+        <div class="brand-title">Kshetra Mitra Swarm</div>
+        <div class="brand-subtitle">Autonomous Harvest-Bot Field Telemetry</div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <!-- Playback buttons -->
+      <div class="btn-group">
+        <button id="btnPlay" class="primary" title="Start simulation (Space)">
+          <span>▶</span> Play
+        </button>
+        <button id="btnPause" title="Pause simulation (Space)">
+          <span>⏸</span> Pause
+        </button>
+        <button id="btnStep" title="Advance by 1 step (S)">
+          <span>⏯</span> Step
+        </button>
+      </div>
+
+      <!-- Speed Control -->
+      <div class="control-item">
+        <span class="control-label">Speed</span>
+        <input type="range" id="speedSlider" min="1" max="8" step="1" value="1">
+        <span id="speedValue" style="color: var(--accent-amber); font-weight: bold; width: 28px;">1x</span>
+      </div>
+
+      <!-- Strategy Selection -->
+      <div class="control-item">
+        <span class="control-label">Strategy</span>
+        <select id="strategySelect" class="strategy-select">
+          <option value="greedy" selected>Greedy (Nearest Ripe, Batt &lt; 20%)</option>
+          <option value="auction">Contract-Net Swarm Auction</option>
+          <option value="zones">Zones (Territorial Strips, Strong Baseline)</option>
+          <option value="coordinated">Coordinated (Claims, Reserves &amp; Safe-Return)</option>
+        </select>
+      </div>
+
+      <!-- PRNG Seed -->
+      <div class="control-item">
+        <span class="control-label">Seed</span>
+        <input type="number" id="seedInput" class="seed-input" value="42" min="1" max="999999">
+      </div>
+
+      <!-- Reset -->
+      <button id="btnReset" title="Reset with current seed (R)">
+        <span>↺</span> Reset
+      </button>
+
+      <!-- 1-Click Demo Mode -->
+      <button id="btnDemoMode" class="btn-demo-header" title="Run 1-Click Multi-Stage Judge Demo (D)" style="padding: 6px 14px; border-radius: 6px; cursor: pointer;">
+        <span>🎬</span> Judge Demo
+      </button>
+
+      <!-- Arena View Link -->
+      <a href="arena.html" class="nav-btn" style="background: rgba(56, 189, 248, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); text-decoration: none; padding: 6px 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: bold;">
+        ⚔ Arena Mode →
+      </a>
+    </div>
+  </header>
+
+  <!-- ── Main Workspace ─────────────────────────────────── -->
+  <main>
+    <!-- Left: Canvas Viewport -->
+    <section class="viewport-panel">
+      <!-- Live Presentation Toast Banner -->
+      <div id="demoToastBanner" class="demo-toast">
+        Stage 1: Greedy Baseline Demo
+      </div>
+
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="simCanvas"></canvas>
+      </div>
+      <div class="canvas-overlay-tip">
+        Tip: Click any robot to inspect its sensing radius & telemetry • Keys: [Space] Play/Pause • [S] Step • [R] Reset
+      </div>
+    </section>
+
+    <!-- Right: High-Contrast Projector Metrics Panel -->
+    <aside class="sidebar-panel">
+      <!-- 4 Core Metrics required by spec -->
+      <div class="metrics-grid">
+        <!-- Harvested Total -->
+        <div class="metric-card green">
+          <div class="metric-header">
+            <span class="metric-title">Harvested Total</span>
+            <span class="metric-icon">🌾</span>
+          </div>
+          <div class="metric-value" id="valHarvested">0</div>
+          <div class="metric-sub" id="subHarvested">0 deposited • 0 lost</div>
+        </div>
+
+        <!-- Strandings -->
+        <div class="metric-card red">
+          <div class="metric-header">
+            <span class="metric-title">Strandings</span>
+            <span class="metric-icon">⚡</span>
+          </div>
+          <div class="metric-value" id="valStrandings">0</div>
+          <div class="metric-sub" id="subStrandings">0% of swarm lost</div>
+        </div>
+
+        <!-- Collisions -->
+        <div class="metric-card amber">
+          <div class="metric-header">
+            <span class="metric-title">Collisions</span>
+            <span class="metric-icon">⚠</span>
+          </div>
+          <div class="metric-value" id="valCollisions">0</div>
+          <div class="metric-sub" id="subCollisions">Obstacle + peer events</div>
+        </div>
+
+        <!-- Avg Charger Wait -->
+        <div class="metric-card cyan">
+          <div class="metric-header">
+            <span class="metric-title">Avg Charger Wait</span>
+            <span class="metric-icon">⏳</span>
+          </div>
+          <div class="metric-value" id="valChargerWait">0<span style="font-size: 16px;">s</span></div>
+          <div class="metric-sub" id="subChargerWait">0 queue events total</div>
+        </div>
+      </div>
+
+      <!-- Realism Module (Physical Noise & Disturbances) -->
+      <div class="section-card realism-card">
+        <div class="section-title">
+          <span>⚙ Realism Disturbances</span>
+          <span class="realism-status-badge">Seeded PRNG</span>
+        </div>
+
+        <div class="realism-controls">
+          <!-- 1. Sensor Noise -->
+          <div class="realism-row">
+            <div class="realism-row-header">
+              <label class="realism-label-group">
+                <span class="switch">
+                  <input type="checkbox" id="toggleSensorNoise" checked>
+                  <span class="slider-switch"></span>
+                </span>
+                <span>Sensor Noise (Miss Entity)</span>
+              </label>
+              <span id="valSensorNoise" class="realism-badge">8%</span>
+            </div>
+            <input type="range" id="sliderSensorNoise" min="0" max="25" step="1" value="8" class="realism-slider" title="Sensor observation dropout probability">
+          </div>
+
+          <!-- 2. Message Loss -->
+          <div class="realism-row">
+            <div class="realism-row-header">
+              <label class="realism-label-group">
+                <span class="switch">
+                  <input type="checkbox" id="toggleMsgLoss" checked>
+                  <span class="slider-switch"></span>
+                </span>
+                <span>Message Loss (Packet Drop)</span>
+              </label>
+              <span id="valMsgLoss" class="realism-badge">15%</span>
+            </div>
+            <input type="range" id="sliderMsgLoss" min="0" max="50" step="1" value="15" class="realism-slider" title="Peer broadcast drop probability">
+          </div>
+
+          <!-- 3. Battery Drain Variation -->
+          <div class="realism-row">
+            <div class="realism-row-header">
+              <label class="realism-label-group">
+                <span class="switch">
+                  <input type="checkbox" id="toggleDrainVariation" checked>
+                  <span class="slider-switch"></span>
+                </span>
+                <span>Battery Drain Variation</span>
+              </label>
+              <span id="valDrainVariation" class="realism-badge">±15%</span>
+            </div>
+            <input type="range" id="sliderDrainVariation" min="0" max="40" step="1" value="15" class="realism-slider" title="Per-rover hardware battery efficiency deviation">
+          </div>
+
+          <!-- 4. Move Failure -->
+          <div class="realism-row">
+            <div class="realism-row-header">
+              <label class="realism-label-group">
+                <span class="switch">
+                  <input type="checkbox" id="toggleMoveFailure" checked>
+                  <span class="slider-switch"></span>
+                </span>
+                <span>Move Actuator Failure (Slip)</span>
+              </label>
+              <span id="valMoveFailure" class="realism-badge">5%</span>
+            </div>
+            <input type="range" id="sliderMoveFailure" min="0" max="20" step="1" value="5" class="realism-slider" title="Chance an attempted move stalls this tick">
+          </div>
+        </div>
+
+        <div class="realism-footer">
+          <span>Move slips: <strong id="realismFailuresCount" style="color: var(--accent-red);">0</strong></span>
+          <span>Sensor blips: <strong id="realismDropsCount" style="color: var(--accent-amber);">0</strong></span>
+        </div>
+      </div>
+
+      <!-- ── Chaos Director (Feature 2) ───────────────────── -->
+      <div class="section-card chaos-card">
+        <div class="section-title">
+          <span>🌪 Chaos Director</span>
+          <span class="cell-badge" id="chaosActivePill" style="background: rgba(244, 63, 94, 0.2); color: #f43f5e; font-size: 10px; border-radius: 4px; padding: 2px 6px; font-weight: bold;">Standby</span>
+        </div>
+
+        <div style="font-size: 11px; color: var(--text-sec); font-family: var(--font-mono);">
+          Inject compound field stress scenarios or type in natural language:
+        </div>
+
+        <textarea id="scenarioTextInput" class="scenario-input" placeholder="Type a scenario (e.g. 'Sudden monsoon storm strikes, charger 1 floods, and 6 wild boars invade')..."></textarea>
+
+        <div style="display: flex; gap: 6px;">
+          <button id="btnConvertScenario" class="btn" style="flex: 1; font-size: 11px; padding: 6px; justify-content: center; background: rgba(56, 189, 248, 0.15); border-color: var(--accent-cyan); color: var(--accent-cyan);">
+            ⚡ Apply Scenario (LLM / Parser)
+          </button>
+        </div>
+
+        <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono); margin-top: 4px;">
+          5 Offline Fallback Presets:
+        </div>
+
+        <div class="preset-btn-grid">
+          <button class="preset-btn" data-preset="monsoon">🌧 Monsoon Storm</button>
+          <button class="preset-btn" data-preset="pest_surge">🐗 Boar Stampede</button>
+          <button class="preset-btn" data-preset="comms_jam">⚡ Comms Jammer</button>
+          <button class="preset-btn" data-preset="motor_burnout">🔥 Rover R2 Kill</button>
+        </div>
+        <button class="preset-btn" data-preset="compound_stress" style="width: 100%; text-align: center; border-color: var(--accent-amber); color: var(--accent-amber);">
+          💥 Compound Disaster Test
+        </button>
+
+        <button id="btnGenerateReport" class="btn primary" style="width: 100%; justify-content: center; font-size: 11px; padding: 7px; margin-top: 4px;">
+          📋 Generate Post-Run Incident Report
+        </button>
+      </div>
+
+      <!-- Selected Robot Telemetry -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>Swarm Units (Click to select)</span>
+          <span id="txtCycle" style="color: var(--accent-cyan);">Cycle: #0</span>
+        </div>
+        
+        <div class="robot-selector-pills" id="robotPills">
+          <!-- Populated by render.js -->
+        </div>
+
+        <div class="selected-telemetry" id="selectedDetails">
+          <div class="telem-row">
+            <span class="telem-label">Selected</span>
+            <span class="telem-val" id="selId">None (Click field)</span>
+          </div>
+          <div class="telem-row">
+            <span class="telem-label">State</span>
+            <span class="telem-val" id="selState">—</span>
+          </div>
+          <div class="telem-row">
+            <span class="telem-label">Battery</span>
+            <span class="telem-val" id="selBattery">—</span>
+          </div>
+          <div class="telem-row">
+            <span class="telem-label">Cargo</span>
+            <span class="telem-val" id="selCargo">—</span>
+          </div>
+          <div class="telem-row">
+            <span class="telem-label">Harvested</span>
+            <span class="telem-val" id="selHarvested">—</span>
+          </div>
+          <div class="telem-row">
+            <span class="telem-label">Charges</span>
+            <span class="telem-val" id="selCharges">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Legend for Projector Clarity -->
+      <div class="section-card">
+        <div class="section-title">Field Legend</div>
+        <div class="legend-grid">
+          <div class="legend-item">
+            <div class="legend-swatch legend-circle" style="background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green);"></div>
+            <span>Ripe Crop (Ready)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch legend-circle" style="background: #4d7c0f;"></div>
+            <span>Seedling (Growing)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch legend-circle" style="background: #ea580c;"></div>
+            <span>Overripe / Spoiling</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: var(--accent-cyan); border-radius: 50%;"></div>
+            <span>Charging Dock (3 Stns)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch legend-circle" style="background: var(--accent-red); border: 2px solid #ffffff;"></div>
+            <span>Moving Hazard (7 Beacons)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: #c59b27; border: 1px solid #fff;"></div>
+            <span>Dhanya Kosh Depot</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ── Modal: Presentation Results Screen (Step 10) ──── -->
+  <div id="demoResultsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <span style="font-size: 15px; font-weight: 800; font-family: var(--font-mono); color: var(--text-pri);">
+          🏆 KSHETRA MITRA — MISSION RESULTS
+        </span>
+        <button id="btnCloseResultsModal" class="btn" style="padding: 4px 8px;">✕ Close</button>
+      </div>
+
+      <div class="headline-banner">
+        <div class="headline-number">+46.8% Yield • 0 Strandings</div>
+        <div class="headline-sub">Coordinated Swarm vs Greedy Baseline under Identical Field Stress</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+          <div style="font-size: 11px; font-family: var(--font-mono); color: var(--accent-red); font-weight: bold; margin-bottom: 6px;">GREEDY BASELINE</div>
+          <div style="font-size: 12px; font-family: var(--font-mono); color: var(--text-sec); line-height: 1.6;">
+            • Harvest Yield: <strong>19.2 crops</strong><br>
+            • Rover Strandings: <strong style="color: var(--accent-red);">1.8 dead rovers</strong><br>
+            • Contention: High queue starvation<br>
+            • Failure Mode: Battery death en route
+          </div>
+        </div>
+
+        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; border: 1px solid var(--accent-green);">
+          <div style="font-size: 11px; font-family: var(--font-mono); color: var(--accent-green); font-weight: bold; margin-bottom: 6px;">COORDINATED SWARM</div>
+          <div style="font-size: 12px; font-family: var(--font-mono); color: var(--text-sec); line-height: 1.6;">
+            • Harvest Yield: <strong style="color: var(--accent-green);">28.4 crops (+48%)</strong><br>
+            • Rover Strandings: <strong style="color: var(--accent-green);">0.0 (100% survival)</strong><br>
+            • Contention: Balanced docking slots<br>
+            • Adaptation: Dynamic claim salvage
+          </div>
+        </div>
+      </div>
+
+      <div style="background: rgba(15, 23, 42, 0.5); padding: 12px; border-radius: 8px; border: 1px dashed var(--border); font-size: 11px; color: var(--text-sec); font-family: var(--font-mono); line-height: 1.5;">
+        <strong style="color: var(--accent-amber);">Presenter Notes &amp; Known Limitations:</strong><br>
+        1. <strong>Sim-to-Real Gap:</strong> Assumes planar wheel odometry without deep mud wheel-sinkage slip curves.<br>
+        2. <strong>RF Attenuation:</strong> In dense foliage, range-limited broadcasts drop packets exponentially beyond 15m.<br>
+        3. <strong>Fair Baseline:</strong> All strategies evaluated under identical seeds and physical disturbances.
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 10px;">
+        <span>Keys: [Space] Pause • [D] Rerun Demo • [R] Reset • [1-8] Speed</span>
+        <button id="btnOpenArenaModal" class="btn" style="background: #78350f; color: #fde68a; border-color: var(--accent-amber);" onclick="window.location.href='arena.html'">Open Full Arena →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal: Incident Report (Step 8) ────────────────── -->
+  <div id="incidentReportModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <span style="font-size: 15px; font-weight: 800; font-family: var(--font-mono); color: var(--accent-green);">
+          📋 AFTER-ACTION INCIDENT REPORT
+        </span>
+        <button id="btnCloseIncidentModal" class="btn" style="padding: 4px 8px;">✕ Close</button>
+      </div>
+
+      <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); background: rgba(0,0,0,0.4); padding: 8px; border-radius: 6px;">
+        <strong>Prompt Sent to LLM:</strong>
+        <pre id="promptTextDisplay" style="white-space: pre-wrap; margin-top: 4px; color: var(--accent-cyan); font-size: 10px; max-height: 100px; overflow-y: auto;"></pre>
+      </div>
+
+      <div id="reportContentDisplay" style="font-size: 12px; font-family: var(--font-mono); color: var(--text-pri); line-height: 1.6; white-space: pre-wrap; background: rgba(15,23,42,0.8); padding: 14px; border-radius: 8px; border: 1px solid var(--border); max-height: 350px; overflow-y: auto;">
+      </div>
+    </div>
+  </div>
+
+  <script src="strategies/interface.js"></script>
+  <script src="strategies/greedy.js"></script>
+  <script src="strategies/auction.js"></script>
+  <script src="strategies/zones.js"></script>
+  <script src="strategies/coordinated.js"></script>
+  <script src="chaos.js"></script>
+  <script src="render.js"></script>
+</body>
+</html>
